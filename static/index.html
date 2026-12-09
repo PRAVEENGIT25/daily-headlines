@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>Daily Headlines</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#13161e; --panel2:#181c26; --line:#232837; --text:#eef0f6; --muted:#8a91a6;
+    --accent:#ff7a45; --accent2:#ffb36b; --chip:#1b2030; --ok:#5ee0a0;
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f4ef; --panel:#fff; --panel2:#faf8f3; --line:#e8e3d8; --text:#16181d; --muted:#6c7285; --chip:#efeae0; --accent:#e5531a; --accent2:#f08a4b; }
+  }
+  *{box-sizing:border-box;margin:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:16px/1.45 ui-sans-serif,-apple-system,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;min-height:100vh;
+       background-image:radial-gradient(900px 420px at 85% -10%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%)}
+  .wrap{max-width:720px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 80px}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  .hidden{display:none!important}
+
+  /* onboarding */
+  .eyebrow{color:var(--accent2);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+  h1{font-size:clamp(30px,7vw,44px);line-height:1.08;letter-spacing:-.02em;margin:10px 0 10px;font-weight:750}
+  .sub{color:var(--muted);max-width:46ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:28px 0 22px}
+  .topic{display:flex;align-items:center;gap:10px;padding:14px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+         text-align:left;transition:.15s transform,.15s border-color,.15s background}
+  .topic:active{transform:scale(.97)}
+  .topic .e{font-size:22px}
+  .topic .t{font-weight:600}
+  .topic[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+  .cta{width:100%;padding:16px;border-radius:14px;font-weight:700;font-size:17px;color:#1a0d05;
+       background:linear-gradient(135deg,var(--accent2),var(--accent));box-shadow:0 10px 30px -10px var(--accent);transition:.15s opacity,.15s transform}
+  .cta:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
+  .cta:not(:disabled):active{transform:scale(.99)}
+  .hint{color:var(--muted);font-size:13px;text-align:center;margin-top:12px}
+
+  /* feed */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .date{color:var(--muted);font-size:14px}
+  .tools{display:flex;gap:8px}
+  .icon{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+  .icon.spin svg{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .pills{display:flex;gap:8px;overflow-x:auto;margin:22px -18px 6px;padding:2px 18px 10px;scrollbar-width:none}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex:none;padding:8px 14px;border-radius:999px;background:var(--chip);color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+  .pill[aria-pressed=true]{background:var(--text);color:var(--bg)}
+  .section{margin-top:26px}
+  .sec-h{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .sec-h .e{font-size:16px;letter-spacing:0}
+  .card{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;padding:16px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);
+        margin-bottom:10px;text-decoration:none;color:inherit;transition:.15s transform,.15s border-color;animation:rise .35s both}
+  .card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+  .card:active{transform:scale(.99)}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .n{font-weight:800;font-size:22px;color:var(--accent);line-height:1.2;font-variant-numeric:tabular-nums}
+  .hl{font-size:18px;font-weight:650;line-height:1.3;letter-spacing:-.01em}
+  .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 10px;color:var(--muted);font-size:13px;align-items:center}
+  .badge{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok);font-weight:600;font-size:12px}
+  .skel{height:78px;border-radius:var(--radius);background:linear-gradient(90deg,var(--panel),var(--panel2),var(--panel));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
+  @keyframes sh{to{background-position:-200% 0}}
+  .empty{color:var(--muted);padding:14px 4px}
+  .err{margin-top:30px;padding:18px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+  .err button{margin-top:12px;padding:10px 16px;border-radius:12px;background:var(--chip);font-weight:600}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Step 1: pick interests -->
+  <section id="onboard" class="hidden">
+    <div class="eyebrow">Daily Headlines</div>
+    <h1>What do you want to stay on top of?</h1>
+    <p class="sub">Pick your interests. You'll get a short, ranked briefing every day, with each story reduced to a single line.</p>
+    <div class="grid" id="topicGrid"></div>
+    <button class="cta" id="go" disabled>Build my briefing</button>
+    <p class="hint" id="count">Choose at least one</p>
+  </section>
+
+  <!-- Step 2: briefing -->
+  <section id="feed" class="hidden">
+    <div class="top">
+      <div>
+        <div class="eyebrow" id="greet"></div>
+        <h1 style="margin-bottom:4px">Your briefing</h1>
+        <div class="date" id="date"></div>
+      </div>
+      <div class="tools">
+        <button class="icon" id="refresh" title="Refresh" aria-label="Refresh">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="icon" id="edit" title="Edit interests" aria-label="Edit interests">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="pills" id="pills"></div>
+    <div id="content"></div>
+    <footer id="updated"></footer>
+  </section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const KEY = 'dh.topics';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+
+let allTopics = [], selected = new Set(load()), active = 'all', lastData = null;
+
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  kids.flat().forEach(k => n.append(k));
+  return n;
+};
+
+function ago(iso){
+  const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (m < 60) return m + 'm ago';
+  const h = Math.round(m / 60);
+  return h < 24 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
+}
+
+/* ---------- onboarding ---------- */
+function renderGrid(){
+  const g = $('#topicGrid'); g.replaceChildren();
+  allTopics.forEach(t => {
+    const b = el('button', { className: 'topic', type: 'button' },
+      el('span', { className: 'e', textContent: t.emoji }),
+      el('span', { className: 't', textContent: t.label }));
+    b.setAttribute('aria-pressed', selected.has(t.id));
+    b.onclick = () => {
+      selected.has(t.id) ? selected.delete(t.id) : selected.add(t.id);
+      b.setAttribute('aria-pressed', selected.has(t.id));
+      syncCta();
+    };
+    g.append(b);
+  });
+  syncCta();
+}
+function syncCta(){
+  const n = selected.size;
+  $('#go').disabled = n === 0;
+  $('#count').textContent = n ? `${n} selected` : 'Choose at least one';
+}
+function showOnboard(){ $('#feed').classList.add('hidden'); $('#onboard').classList.remove('hidden'); renderGrid(); scrollTo(0,0); }
+
+/* ---------- feed ---------- */
+function showFeed(){
+  $('#onboard').classList.add('hidden'); $('#feed').classList.remove('hidden');
+  const now = new Date(), h = now.getHours();
+  $('#greet').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('#date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  active = 'all';
+  fetchHeadlines();
+}
+
+function skeletons(){
+  const c = $('#content'); c.replaceChildren();
+  [...selected].slice(0, 3).forEach(() => {
+    const s = el('div', { className: 'section' }, ...Array.from({ length: 3 }, () => el('div', { className: 'skel' })));
+    c.append(s);
+  });
+}
+
+async function fetchHeadlines(){
+  $('#refresh').classList.add('spin');
+  skeletons(); $('#pills').replaceChildren(); $('#updated').textContent = '';
+  try {
+    const r = await fetch('/api/headlines', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topics: [...selected], per_topic: 5 })
+    });
+    if (!r.ok) throw new Error('Server returned ' + r.status);
+    lastData = await r.json();
+    renderFeed();
+  } catch (e) {
+    const box = el('div', { className: 'err' },
+      el('strong', { textContent: 'Could not load your briefing.' }),
+      el('div', { className: 'sub', textContent: String(e.message || e) }),
+      el('button', { textContent: 'Try again', onclick: fetchHeadlines }));
+    $('#content').replaceChildren(box);
+  } finally {
+    $('#refresh').classList.remove('spin');
+  }
+}
+
+function renderPills(){
+  const p = $('#pills'); p.replaceChildren();
+  const make = (id, label) => {
+    const b = el('button', { className: 'pill', textContent: label, type: 'button' });
+    b.setAttribute('aria-pressed', active === id);
+    b.onclick = () => { active = id; renderPills(); renderFeed(); };
+    p.append(b);
+  };
+  make('all', 'All');
+  lastData.sections.forEach(s => make(s.topic, `${s.emoji} ${s.label}`));
+}
+
+function renderFeed(){
+  if (!lastData) return;
+  renderPills();
+  const c = $('#content'); c.replaceChildren();
+  let delay = 0;
+  lastData.sections.filter(s => active === 'all' || s.topic === active).forEach(s => {
+    const sec = el('div', { className: 'section' },
+      el('div', { className: 'sec-h' }, el('span', { className: 'e', textContent: s.emoji }), s.label));
+    if (!s.headlines.length) sec.append(el('div', { className: 'empty', textContent: 'No fresh stories right now. Try again shortly.' }));
+    s.headlines.forEach((h, i) => {
+      const meta = el('div', { className: 'meta' }, el('span', { textContent: h.source }), el('span', { textContent: ago(h.published) }));
+      if (h.coverage > 1) meta.append(el('span', { className: 'badge', textContent: `${h.coverage} outlets`, title: h.sources.join(', ') }));
+      const card = el('a', { className: 'card', href: h.url, target: '_blank', rel: 'noopener noreferrer', title: h.original_title },
+        el('div', { className: 'n', textContent: i + 1 }),
+        el('div', { className: 'hl', textContent: h.headline }),
+        meta);
+      card.style.animationDelay = (delay++ * 40) + 'ms';
+      sec.append(card);
+    });
+    c.append(sec);
+  });
+  $('#updated').textContent = 'Updated ' + new Date(lastData.generated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+/* ---------- wiring ---------- */
+$('#go').onclick = () => { save([...selected]); showFeed(); };
+$('#edit').onclick = showOnboard;
+$('#refresh').onclick = fetchHeadlines;
+
+(async function init(){
+  try {
+    allTopics = await (await fetch('/api/topics')).json();
+  } catch {
+    document.body.append(el('p', { className: 'wrap', textContent: 'Cannot reach the server.' })); return;
+  }
+  selected = new Set([...selected].filter(id => allTopics.some(t => t.id === id)));
+  selected.size ? showFeed() : showOnboard();
+})();
+</script>
+</body>
+</html>
