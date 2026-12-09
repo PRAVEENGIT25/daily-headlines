@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: daily-headlines
+    runtime: docker
+    plan: standard        # 2 GB RAM; the transformer models need more than the 512 MB tiers
+    healthCheckPath: /api/health
+    autoDeploy: true
